@@ -1,0 +1,49 @@
+package com.rishiranjansingh.url_shortener.api;
+
+import com.rishiranjansingh.url_shortener.service.ShortCodeGenerationException;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.ServletWebRequest;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+
+class GlobalExceptionHandlerTest {
+
+    private static final Instant NOW = Instant.parse("2026-12-16T10:00:00Z");
+    private final GlobalExceptionHandler handler =
+        new GlobalExceptionHandler(Clock.fixed(NOW, ZoneOffset.UTC));
+
+    private final ServletWebRequest request =
+        new ServletWebRequest(new MockHttpServletRequest("POST", "/api/urls"));
+
+    @Test
+    void shortCodeGenerationFailureBecomesCleanFiveHundred() {
+        ResponseEntity<Object> response = handler.handleShortCodeGeneration(
+            new ShortCodeGenerationException("internal detail 5 attempts"), request);
+
+        ApiError body = (ApiError) response.getBody();
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(body.status()).isEqualTo(500);
+        assertThat(body.error()).isEqualTo("Internal Server Error");
+        assertThat(body.path()).isEqualTo("/api/urls");
+        assertThat(body.timestamp()).isEqualTo(NOW);
+        assertThat(body.message()).doesNotContain("internal detail");
+        assertThat(body.fieldErrors()).isNull();
+    }
+
+    @Test
+    void unexpectedExceptionNeverLeaksItsMessage() {
+        ResponseEntity<Object> response = handler.handleUnexpected(
+            new IllegalStateException("password=secret jdbc:postgresql://db"), request);
+
+        ApiError body = (ApiError) response.getBody();
+        assertThat(response.getStatusCode().value()).isEqualTo(500);
+        assertThat(body.message()).isEqualTo("An unexpected error occurred.");
+    }
+}
