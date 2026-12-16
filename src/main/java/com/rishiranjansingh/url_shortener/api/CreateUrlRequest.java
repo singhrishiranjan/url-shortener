@@ -1,8 +1,8 @@
 package com.rishiranjansingh.url_shortener.api;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 import java.time.Instant;
 
-public record CreateUrlRequest(@NotNull String originalUrl, Instant expiresAt) {
+public record CreateUrlRequest(@NotBlank String originalUrl, Instant expiresAt) {
 }

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 
 @RestController
-@RequestMapping("/api/urls/")
+@RequestMapping("/api/urls")
 public class UrlController {
     private final UrlService urlService;
     private final AppProperties properties;
