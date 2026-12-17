@@ -8,7 +8,7 @@ public record StatsResponse(
     String shortCode,
     String originalUrl,
     Instant createdAt,
-    Instant expiredAt,
+    Instant expiresAt,
     long clickCount
 ) {
     public static StatsResponse from(UrlMapping mapping) {
