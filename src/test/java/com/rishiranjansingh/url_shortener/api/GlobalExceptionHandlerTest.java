@@ -1,6 +1,8 @@
 package com.rishiranjansingh.url_shortener.api;
 
 import com.rishiranjansingh.url_shortener.service.ShortCodeGenerationException;
+import com.rishiranjansingh.url_shortener.service.UrlExpiredException;
+import com.rishiranjansingh.url_shortener.service.UrlNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -45,5 +47,27 @@ class GlobalExceptionHandlerTest {
         ApiError body = (ApiError) response.getBody();
         assertThat(response.getStatusCode().value()).isEqualTo(500);
         assertThat(body.message()).isEqualTo("An unexpected error occurred.");
+    }
+
+    @Test
+    void notFoundIsMappedTo404() {
+        ResponseEntity<Object> response = handler.handleUrlNotFound(
+            new UrlNotFoundException(), request);
+
+        ApiError body = (ApiError) response.getBody();
+        assertThat(response.getStatusCode().value()).isEqualTo(404);
+        assertThat(body.error()).isEqualTo("Not Found");
+        assertThat(body.message()).isEqualTo("Short link not found");
+    }
+
+    @Test
+    void expiredIsMappedTo410() {
+        ResponseEntity<Object> response = handler.handleUrlExpired(
+            new UrlExpiredException(), request);
+
+        ApiError body = (ApiError) response.getBody();
+        assertThat(response.getStatusCode().value()).isEqualTo(410);
+        assertThat(body.error()).isEqualTo("Gone");
+        assertThat(body.message()).isEqualTo("Short link has expired");
     }
 }

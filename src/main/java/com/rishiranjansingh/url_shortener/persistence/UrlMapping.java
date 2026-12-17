@@ -50,4 +50,7 @@ public class UrlMapping {
     public Instant getExpiresAt() { return expiresAt; }
     public long getClickCount() { return clickCount; }
 
+    public boolean isExpired(Instant now) {
+        return expiresAt != null && !expiresAt.isAfter(now);
+    }
 }
