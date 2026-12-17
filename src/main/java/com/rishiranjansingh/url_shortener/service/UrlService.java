@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -50,10 +51,36 @@ public class UrlService {
             "Could not generate a unique short code after " + MAX_ATTEMPTS + " attempts");
     }
 
+
+    @Transactional(readOnly = true)
+    public String resolveOriginalUrl(String code) {
+        UrlMapping mapping = findOrThrow(code);
+        if (mapping.isExpired(clock.instant())) {
+            throw new UrlExpiredException();
+        }
+        return mapping.getOriginalUrl();
+    }
+
+    @Transactional(readOnly = true)
+    public UrlMapping getStats(String code) {
+        return findOrThrow(code);
+    }
+
+
+
+
+
     private static Boolean isShortCodeCollision(DataIntegrityViolationException e) {
         Throwable rootCause = NestedExceptionUtils.getMostSpecificCause(e);
         String message = rootCause.getMessage();
         return message != null && message.contains(SHORT_CODE_CONSTRAINT);
+    }
+
+    private UrlMapping findOrThrow(String code) {
+        if (!ShortCode.isValid(code)) {
+            throw new UrlNotFoundException();
+        }
+        return repository.findByShortCode(code).orElseThrow(UrlNotFoundException::new);
     }
 
 }
