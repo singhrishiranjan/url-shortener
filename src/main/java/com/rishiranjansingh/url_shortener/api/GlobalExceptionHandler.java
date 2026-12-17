@@ -1,6 +1,8 @@
 package com.rishiranjansingh.url_shortener.api;
 
 import com.rishiranjansingh.url_shortener.service.ShortCodeGenerationException;
+import com.rishiranjansingh.url_shortener.service.UrlExpiredException;
+import com.rishiranjansingh.url_shortener.service.UrlNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
@@ -73,6 +75,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Unexpected error", ex);
         return respond(HttpStatus.INTERNAL_SERVER_ERROR, new HttpHeaders(),
             "An unexpected error occurred.", request, null);
+    }
+
+    // 404: unknown or malformed short code
+    @ExceptionHandler(UrlNotFoundException.class)
+    public ResponseEntity<Object> handleUrlNotFound(UrlNotFoundException ex, WebRequest request) {
+        return respond(HttpStatus.NOT_FOUND, new HttpHeaders(), "Short link not found", request, null);
+    }
+
+    // 410: the link existed but has expired. 410 ("gone, and not coming back") is more precise than 404.
+    @ExceptionHandler(UrlExpiredException.class)
+    public ResponseEntity<Object> handleUrlExpired(UrlExpiredException ex, WebRequest request) {
+        return respond(HttpStatus.GONE, new HttpHeaders(), "Short link has expired", request, null);
     }
 
 

@@ -5,10 +5,7 @@ import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.service.UrlService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
@@ -33,5 +30,10 @@ public class UrlController {
 
         return ResponseEntity.created(location)
             .body(CreateUrlResponse.from(created, properties.baseUrl()));
+    }
+
+    @GetMapping("/{code}/stats")
+    public StatsResponse stats(@PathVariable("code") String code) {
+        return StatsResponse.from(urlService.getStats(code));
     }
 }
