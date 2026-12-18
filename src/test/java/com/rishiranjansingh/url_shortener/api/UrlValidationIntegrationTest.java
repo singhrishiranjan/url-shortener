@@ -2,19 +2,12 @@ package com.rishiranjansingh.url_shortener.api;
 
 import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
-import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -90,6 +83,7 @@ public class UrlValidationIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(repository.count()).isZero();
     }
+
     @Test
     void acceptsExpiryInTheFuture() throws Exception {
         String expiry = Instant.now().plus(1, ChronoUnit.DAYS).toString();

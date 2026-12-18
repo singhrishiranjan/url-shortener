@@ -22,8 +22,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class AbstractIntegrationTest {
     @Autowired
     protected WebApplicationContext webApplicationContext;
-    @Autowired protected UrlRepository repository;
-    @Autowired protected Clock clock;
+    @Autowired
+    protected UrlRepository repository;
+    @Autowired
+    protected Clock clock;
 
     protected MockMvc mockMvc;
 

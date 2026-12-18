@@ -24,6 +24,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class.getName());
 
     private final Clock clock;
+
     public GlobalExceptionHandler(Clock clock) {
         this.clock = clock;
     }
@@ -88,8 +89,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleUrlExpired(UrlExpiredException ex, WebRequest request) {
         return respond(HttpStatus.GONE, new HttpHeaders(), "Short link has expired", request, null);
     }
-
-
 
 
     private ResponseEntity<Object> respond(

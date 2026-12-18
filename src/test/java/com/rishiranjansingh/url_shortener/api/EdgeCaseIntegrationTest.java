@@ -3,7 +3,6 @@ package com.rishiranjansingh.url_shortener.api;
 import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.shaded.com.google.common.collect.Range;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -22,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
 
-//  HEAD requests behave like GET requests
+    //  HEAD requests behave like GET requests
     @Test
     void headRequestsGetTheSameRedirectAsGet() throws Exception {
         seed("live001", "https://example.com/target", null);
@@ -32,7 +31,7 @@ public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
             .andExpect(header().string("Location", "https://example.com/target"));
     }
 
-//  Trailing slash is not treated as the same resource
+    //  Trailing slash is not treated as the same resource
     @Test
     void trailingSlashIsNotTreatedAsTheSameLink() throws Exception {
         seed("live001", "https://example.com/target", null);
@@ -41,7 +40,7 @@ public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
             .andExpect(status().isNotFound());
     }
 
-//  Non-ASCII characters are encoded in the Location header
+    //  Non-ASCII characters are encoded in the Location header
     @Test
     void nonAsciiCharactersAreEncodedInTheLocationHeader() throws Exception {
         postJson("{\"originalUrl\":\"https://example.com/caf\u00e9?q=1\"}")
@@ -53,7 +52,7 @@ public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
             .andExpect(header().string("Location", "https://example.com/caf%C3%A9?q=1"));
     }
 
-//  Already-encoded URLs are not encoded twice
+    //  Already-encoded URLs are not encoded twice
     @Test
     void alreadyEncodedUrlsAreNotEncodedTwice() throws Exception {
         seed("encode1", "https://example.com/a%20b?x=%C3%A9#frag", null);
@@ -63,7 +62,7 @@ public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
             .andExpect(header().string("Location", "https://example.com/a%20b?x=%C3%A9#frag"));
     }
 
-//  Link stops redirecting after its expiration time
+    //  Link stops redirecting after its expiration time
     @Test
     void linkStopsRedirectingOnceItsRealExpiryTimePasses() throws Exception {
         seed("timed01", "https://example.com/timed", clock.instant().plusSeconds(3));
@@ -75,7 +74,7 @@ public class EdgeCaseIntegrationTest extends AbstractIntegrationTest {
             .untilAsserted(() -> mockMvc.perform(get("/timed01")).andExpect(status().isGone()));
     }
 
-//  Concurrent creations all succeed with distinct codes
+    //  Concurrent creations all succeed with distinct codes
     @Test
     void concurrentCreationsAllSucceedWithDistinctCodes() throws Exception {
         int requests = 100;

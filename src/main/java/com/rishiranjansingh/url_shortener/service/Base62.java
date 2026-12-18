@@ -27,17 +27,16 @@ public final class Base62 {
             throw new IllegalArgumentException("encoded value cannot be empty");
         }
         long result = 0;
-        for(int i = 0; i < value.length(); i++) {
+        for (int i = 0; i < value.length(); i++) {
             int digit = ALPHABET.indexOf(value.charAt(i));
 
-            if(digit == -1) {
+            if (digit == -1) {
                 throw new IllegalArgumentException("illegal Base62 character: " + value.charAt(i));
             }
             result = result * BASE + digit;
         }
         return result;
     }
-
 
 
 }

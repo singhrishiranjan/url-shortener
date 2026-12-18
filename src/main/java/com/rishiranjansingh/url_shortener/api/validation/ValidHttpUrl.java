@@ -13,6 +13,8 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidHttpUrl {
     String message() default "must be a valid http(s) URL";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

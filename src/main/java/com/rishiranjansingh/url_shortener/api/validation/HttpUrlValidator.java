@@ -10,9 +10,11 @@ import java.net.URISyntaxException;
 //this validator handles @ValidHttpUrl when applied to a String.
 public class HttpUrlValidator implements ConstraintValidator<ValidHttpUrl, String> {
     private final URI self;
+
     public HttpUrlValidator(AppProperties properties) {
         this.self = URI.create(properties.baseUrl());
     }
+
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
 
