@@ -1,10 +1,10 @@
 package com.rishiranjansingh.url_shortener.api;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,28 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class RedirectAndStatsIntegrationTest {
-    @Autowired
-    WebApplicationContext context;
-    @Autowired
-    UrlRepository repository;
-    @Autowired
-    Clock clock;
-    @Autowired
-    ObjectMapper objectMapper;
-
-    MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-        repository.deleteAll();
-    }
-
-    private void seed(String code, String url, Instant expiresAt) {
-        repository.saveAndFlush(new UrlMapping(code, url, clock.instant(), expiresAt));
-    }
-
+public class RedirectAndStatsIntegrationTest extends AbstractIntegrationTest {
 
     // Redirect Tests
 

@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.service;
 
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
@@ -16,16 +17,9 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class UrlServiceIntegrationTest {
+public class UrlServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired UrlService urlService;
-    @Autowired UrlRepository repository;
-    @Autowired Clock clock;
-
-    @BeforeEach
-    public void cleanTable() {
-        repository.deleteAll();
-    }
 
     @Test
     void createsCodeWithSevenCharactterCodes() {

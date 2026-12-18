@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.api;
 
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,29 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class UrlValidationIntegrationTest {
+public class UrlValidationIntegrationTest extends AbstractIntegrationTest {
     private static final String PREFIX = "https://example.com/";
-
-    @Autowired
-    WebApplicationContext context;
-    @Autowired
-    UrlRepository repository;
-
-    MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-        repository.deleteAll();
-    }
-
-    private ResultActions postJson(String json) throws Exception {
-        return mockMvc.perform(
-            post("/api/urls")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json)
-        );
-    }
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """

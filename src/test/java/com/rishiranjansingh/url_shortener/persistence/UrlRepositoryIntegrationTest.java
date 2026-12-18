@@ -1,6 +1,7 @@
 package com.rishiranjansingh.url_shortener.persistence;
 
 
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,21 +20,9 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class UrlRepositoryIntegrationTest {
-
-    @Autowired
-    UrlRepository repository;
-
+public class UrlRepositoryIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    Clock clock;
-
-    @BeforeEach
-    void cleanTable() {
-        repository.deleteAll();
-    }
 
     @Test
     void flywayCreatedTheUrlsTable() {

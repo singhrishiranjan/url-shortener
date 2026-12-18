@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.api;
 
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
@@ -22,21 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class UrlControllerIntegrationTest {
-
-    @Autowired
-    WebApplicationContext context;
-
-    @Autowired
-    UrlRepository repository;
-
-    MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-        repository.deleteAll();
-    }
+public class UrlControllerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void createReturns201WithCodeLocationAndPersistsRow() throws Exception {
