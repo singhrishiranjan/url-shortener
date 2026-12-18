@@ -57,7 +57,7 @@ public class UrlServiceTest {
         Instant expiry = NOW.plusSeconds(10);
         when(generator.generate()).thenReturn("abc123");
         when(repository.saveAndFlush(any(UrlMapping.class)))
-        .thenAnswer(inv -> inv.getArgument(0));
+            .thenAnswer(inv -> inv.getArgument(0));
         UrlMapping result = service.create("https://example.com", expiry);
 
         assertThat(result.getExpiresAt()).isEqualTo(expiry);
@@ -97,7 +97,6 @@ public class UrlServiceTest {
             .isInstanceOf(DataIntegrityViolationException.class);
         verify(generator, times(1)).generate();
     }
-
 
 
     private static DataIntegrityViolationException shortCodeCollision() {

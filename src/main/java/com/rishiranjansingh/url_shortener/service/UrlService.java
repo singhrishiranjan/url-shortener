@@ -33,17 +33,16 @@ public class UrlService {
 
     public UrlMapping create(String originalUrl, Instant expiresAt) {
 
-        for(int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++){
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             String shortCode = generator.generate();
 
             try {
                 Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-                return repository.saveAndFlush(new UrlMapping(shortCode, originalUrl, now , expiresAt));
-            } catch(DataIntegrityViolationException e) {
-                if(!isShortCodeCollision(e)) {
+                return repository.saveAndFlush(new UrlMapping(shortCode, originalUrl, now, expiresAt));
+            } catch (DataIntegrityViolationException e) {
+                if (!isShortCodeCollision(e)) {
                     throw e;
-                }
-                else log.warn("Short code collision on attempt {}/{}", attempt, MAX_ATTEMPTS);
+                } else log.warn("Short code collision on attempt {}/{}", attempt, MAX_ATTEMPTS);
             }
         }
 
@@ -65,9 +64,6 @@ public class UrlService {
     public UrlMapping getStats(String code) {
         return findOrThrow(code);
     }
-
-
-
 
 
     private static Boolean isShortCodeCollision(DataIntegrityViolationException e) {

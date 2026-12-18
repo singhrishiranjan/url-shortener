@@ -2,7 +2,6 @@ package com.rishiranjansingh.url_shortener.persistence;
 
 import jakarta.persistence.*;
 
-import java.math.BigInteger;
 import java.time.Instant;
 
 
@@ -29,7 +28,8 @@ public class UrlMapping {
     @Column(name = "click_count", nullable = false)
     private long clickCount; // Long can be null but long defaults to 0
 
-    protected UrlMapping() {} // JPA requires an entity to have a no-argument constructor
+    protected UrlMapping() {
+    } // JPA requires an entity to have a no-argument constructor
 
     public UrlMapping(
         String shortCode,
@@ -43,12 +43,29 @@ public class UrlMapping {
         this.expiresAt = expiresAt;
     }
 
-    public Long getId() { return id; }
-    public String getShortCode() { return shortCode; }
-    public String getOriginalUrl() { return originalUrl; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getExpiresAt() { return expiresAt; }
-    public long getClickCount() { return clickCount; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public String getOriginalUrl() {
+        return originalUrl;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
+
+    public long getClickCount() {
+        return clickCount;
+    }
 
     public boolean isExpired(Instant now) {
         return expiresAt != null && !expiresAt.isAfter(now);

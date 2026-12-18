@@ -29,7 +29,8 @@ public class UrlServiceLookupTest {
     @Mock
     UrlRepository repository;
 
-    @Mock ShortCodeGenerator generator;
+    @Mock
+    ShortCodeGenerator generator;
 
     UrlService service;
 

@@ -1,17 +1,15 @@
 package com.rishiranjansingh.url_shortener.persistence;
 
 
-import org.junit.jupiter.api.BeforeEach;
+import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
+import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
 
-
-import java.time.Clock;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,21 +17,9 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-public class UrlRepositoryIntegrationTest {
-
-    @Autowired
-    UrlRepository repository;
-
+public class UrlRepositoryIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    Clock clock;
-
-    @BeforeEach
-    void cleanTable() {
-        repository.deleteAll();
-    }
 
     @Test
     void flywayCreatedTheUrlsTable() {
@@ -65,7 +51,7 @@ public class UrlRepositoryIntegrationTest {
 
     @Test
     void duplicateShortCodeViolatesUniqueConstraint() {
-        repository.saveAndFlush(new UrlMapping("dup1234", "https://a.example", clock.instant(), null ));
+        repository.saveAndFlush(new UrlMapping("dup1234", "https://a.example", clock.instant(), null));
 
         assertThatThrownBy(() -> repository.saveAndFlush(
             new UrlMapping("dup1234", "https://b.example", clock.instant(), null)))

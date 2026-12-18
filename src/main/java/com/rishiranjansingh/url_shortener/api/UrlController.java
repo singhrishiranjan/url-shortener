@@ -21,7 +21,7 @@ public class UrlController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateUrlResponse> create(@Valid @RequestBody CreateUrlRequest request){
+    public ResponseEntity<CreateUrlResponse> create(@Valid @RequestBody CreateUrlRequest request) {
         UrlMapping created = urlService.create(
             request.originalUrl(),
             request.expiresAt()

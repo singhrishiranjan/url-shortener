@@ -5,7 +5,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 
-@JsonInclude(JsonInclude.Include.NON_NULL) //exclude fields whose values are null when converting the Java object into JSON
+@JsonInclude(JsonInclude.Include.NON_NULL)
+//exclude fields whose values are null when converting the Java object into JSON
 public record ApiError(
     Instant timestamp,
     int status,
