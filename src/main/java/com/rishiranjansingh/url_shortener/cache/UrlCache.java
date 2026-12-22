@@ -35,7 +35,7 @@ public class UrlCache {
         }
     }
 
-    public void put(String code, String originalUrl, Instant expiresAt, Instant now) {
+    public void put(String code, String originalUrl, Instant now, Instant expiresAt) {
         if (!properties.enabled()) {
             return;
         }

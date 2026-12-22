@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.service;
 
+import com.rishiranjansingh.url_shortener.cache.UrlCache;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,8 +19,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UrlServiceLookupTest {
@@ -32,11 +32,14 @@ public class UrlServiceLookupTest {
     @Mock
     ShortCodeGenerator generator;
 
+    @Mock
+    UrlCache cache;
+
     UrlService service;
 
     @BeforeEach
     void setup() {
-        service = new UrlService(repository, generator, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new UrlService(repository, generator, Clock.fixed(NOW, ZoneOffset.UTC), cache);
     }
 
     private void stored(String code, Instant expiresAt) {
@@ -98,4 +101,37 @@ public class UrlServiceLookupTest {
         assertThatThrownBy(() -> service.getStats("zzzzzzz")).isInstanceOf(UrlNotFoundException.class);
     }
 
+    @Test
+    void cacheHitSkipsTheDatabaseEntirely() {
+        when(cache.get("abc1234")).thenReturn(Optional.of("https://cached.example/page"));
+
+        assertThat(service.resolveOriginalUrl("abc1234")).isEqualTo("https://cached.example/page");
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void cacheMissLoadsFromTheDatabaseAndPopulatesTheCache() {
+        stored("abc1234", NOW.plusSeconds(600));
+
+        service.resolveOriginalUrl("abc1234");
+
+        verify(cache).put("abc1234", "https://example.com/target", NOW, NOW.plusSeconds(600));
+    }
+
+    @Test
+    void expiredLinksAreNeverCached() {
+        stored("abc1234", NOW.minusSeconds(1));
+
+        assertThatThrownBy(() -> service.resolveOriginalUrl("abc1234")).isInstanceOf(UrlExpiredException.class);
+        verify(cache, never()).put(any(), any(), any(), any());
+    }
+
+    @Test
+    void statsBypassTheCache() {
+        stored("abc1234", null);
+
+        service.getStats("abc1234");
+
+        verifyNoInteractions(cache);
+    }
 }

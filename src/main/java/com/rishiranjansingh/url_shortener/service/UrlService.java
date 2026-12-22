@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.service;
 
+import com.rishiranjansingh.url_shortener.cache.UrlCache;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 
 @Service
@@ -23,11 +25,13 @@ public class UrlService {
     private final UrlRepository repository;
     private final ShortCodeGenerator generator;
     private final Clock clock;
+    private final UrlCache cache;
 
-    public UrlService(UrlRepository repository, ShortCodeGenerator generator, Clock clock) {
+    public UrlService(UrlRepository repository, ShortCodeGenerator generator, Clock clock, UrlCache cache) {
         this.repository = repository;
         this.generator = generator;
         this.clock = clock;
+        this.cache = cache;
 
     }
 
@@ -51,12 +55,23 @@ public class UrlService {
     }
 
 
-    @Transactional(readOnly = true)
     public String resolveOriginalUrl(String code) {
-        UrlMapping mapping = findOrThrow(code);
-        if (mapping.isExpired(clock.instant())) {
+        if (!ShortCode.isValid(code)) {
+            throw new UrlNotFoundException();
+        }
+
+        Optional<String> cached = cache.get(code);
+        if (cached.isPresent()) {
+            return cached.get();
+        }
+
+        UrlMapping mapping = repository.findByShortCode(code).orElseThrow(UrlNotFoundException::new);
+        Instant now = clock.instant();
+        if (mapping.isExpired(now)) {
             throw new UrlExpiredException();
         }
+
+        cache.put(code, mapping.getOriginalUrl(), now, mapping.getExpiresAt());
         return mapping.getOriginalUrl();
     }
 

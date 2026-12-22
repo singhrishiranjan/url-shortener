@@ -70,7 +70,7 @@ class UrlCacheTest {
     void putStoresTheUrlWithTheComputedTtl() {
         when(redis.opsForValue()).thenReturn(values);
 
-        cache(true).put("abc1234", "https://example.com", NOW.plus(Duration.ofHours(1)), NOW);
+        cache(true).put("abc1234", "https://example.com", NOW, NOW.plus(Duration.ofHours(1)));
 
         verify(values).set("url:abc1234", "https://example.com", Duration.ofHours(1));
     }
@@ -78,14 +78,14 @@ class UrlCacheTest {
 
     @Test
     void putSkipsLinksThatAreAlreadyExpired() {
-        cache(true).put("abc1234", "https://example.com", NOW.minusSeconds(1), NOW);
+        cache(true).put("abc1234", "https://example.com", NOW, NOW.minusSeconds(1));
 
         verifyNoInteractions(redis);
     }
 
     @Test
     void putSkipsTtlsShorterThanOneMillisecond() {
-        cache(true).put("abc1234", "https://example.com", NOW.plusNanos(500_000), NOW);
+        cache(true).put("abc1234", "https://example.com", NOW, NOW.plusNanos(500_000));
 
         verifyNoInteractions(redis);
     }
@@ -95,7 +95,7 @@ class UrlCacheTest {
         UrlCache disabled = cache(false);
 
         assertThat(disabled.get("abc1234")).isEmpty();
-        disabled.put("abc1234", "https://example.com", null, NOW);
+        disabled.put("abc1234", "https://example.com", NOW, null);
 
         verifyNoInteractions(redis);
     }
@@ -113,7 +113,7 @@ class UrlCacheTest {
     void aRedisFailureOnWriteIsSwallowed() {
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Redis is down"));
 
-        assertThatCode(() -> cache(true).put("abc1234", "https://example.com", null, NOW))
+        assertThatCode(() -> cache(true).put("abc1234", "https://example.com", NOW, null))
             .doesNotThrowAnyException();
     }
 }

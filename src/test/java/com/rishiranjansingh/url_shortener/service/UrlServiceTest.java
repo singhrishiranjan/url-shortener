@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.service;
 
+import com.rishiranjansingh.url_shortener.cache.UrlCache;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import com.rishiranjansingh.url_shortener.persistence.UrlRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,11 +31,14 @@ public class UrlServiceTest {
     @Mock
     ShortCodeGenerator generator;
 
+    @Mock
+    UrlCache cache;
+
     UrlService service;
 
     @BeforeEach
     void setUp() {
-        service = new UrlService(repository, generator, Clock.fixed(NOW, ZoneOffset.UTC));
+        service = new UrlService(repository, generator, Clock.fixed(NOW, ZoneOffset.UTC),  cache);
     }
 
     @Test
