@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,12 +29,19 @@ public class AbstractIntegrationTest {
     @Autowired
     protected Clock clock;
 
+    @Autowired
+    protected StringRedisTemplate redis;
+
     protected MockMvc mockMvc;
 
     @BeforeEach
     void resetDatabaseAndBuildMockMvc() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         repository.deleteAll();
+        redis.execute((RedisCallback<Void>) connection -> {
+            connection.serverCommands().flushAll();
+            return null;
+        });
     }
 
     protected UrlMapping seed(String code, String url, Instant expiresAt) {
