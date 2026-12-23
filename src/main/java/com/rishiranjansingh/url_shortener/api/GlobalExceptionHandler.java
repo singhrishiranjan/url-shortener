@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.api;
 
+import com.rishiranjansingh.url_shortener.ratelimit.RateLimitExceededException;
 import com.rishiranjansingh.url_shortener.service.ShortCodeGenerationException;
 import com.rishiranjansingh.url_shortener.service.UrlExpiredException;
 import com.rishiranjansingh.url_shortener.service.UrlNotFoundException;
@@ -88,6 +89,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(UrlExpiredException.class)
     public ResponseEntity<Object> handleUrlExpired(UrlExpiredException ex, WebRequest request) {
         return respond(HttpStatus.GONE, new HttpHeaders(), "Short link has expired", request, null);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<Object> handleRateLimitExceeded(RateLimitExceededException ex, WebRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()));
+        return respond(HttpStatus.TOO_MANY_REQUESTS, headers, "Too many requests. Please retry later.", request, null);
     }
 
 

@@ -1,5 +1,6 @@
 package com.rishiranjansingh.url_shortener.api;
 
+import com.rishiranjansingh.url_shortener.ratelimit.RateLimitExceededException;
 import com.rishiranjansingh.url_shortener.service.ShortCodeGenerationException;
 import com.rishiranjansingh.url_shortener.service.UrlExpiredException;
 import com.rishiranjansingh.url_shortener.service.UrlNotFoundException;
@@ -68,5 +69,16 @@ class GlobalExceptionHandlerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(410);
         assertThat(body.error()).isEqualTo("Gone");
         assertThat(body.message()).isEqualTo("Short link has expired");
+    }
+
+    @Test
+    void rateLimitIsMappedTo429WithRetryAfter() {
+        ResponseEntity<Object> response = handler.handleRateLimitExceeded(
+            new RateLimitExceededException(17), request);
+
+        ApiError body = (ApiError) response.getBody();
+        assertThat(response.getStatusCode().value()).isEqualTo(429);
+        assertThat(response.getHeaders().getFirst("Retry-After")).isEqualTo("17");
+        assertThat(body.error()).isEqualTo("Too Many Requests");
     }
 }

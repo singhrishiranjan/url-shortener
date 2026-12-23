@@ -2,6 +2,7 @@ package com.rishiranjansingh.url_shortener.service;
 
 import com.rishiranjansingh.url_shortener.AbstractIntegrationTest;
 import com.rishiranjansingh.url_shortener.TestcontainersConfiguration;
+import com.rishiranjansingh.url_shortener.cache.UrlCache;
 import com.rishiranjansingh.url_shortener.persistence.UrlMapping;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,9 @@ public class UrlServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     UrlService urlService;
 
+    @Autowired
+    UrlCache cache;
+
     @Test
     void createsCodeWithSevenCharactterCodes() {
         UrlMapping created = urlService.create("https://example.com/page", null);
@@ -32,7 +36,7 @@ public class UrlServiceIntegrationTest extends AbstractIntegrationTest {
         repository.saveAndFlush(new UrlMapping("taken01", "https://existing.example", clock.instant(), null));
         ShortCodeGenerator generator = mock(ShortCodeGenerator.class);
         when(generator.generate()).thenReturn("taken01", "fresh02");
-        UrlService service = new UrlService(repository, generator, clock);
+        UrlService service = new UrlService(repository, generator, clock, cache);
 
         UrlMapping created = service.create("https://new.example", null);
 
