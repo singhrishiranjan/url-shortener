@@ -11,12 +11,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.testcontainers.shaded.org.awaitility.Awaitility.await;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -142,10 +144,11 @@ public class RedirectAndStatsIntegrationTest extends AbstractIntegrationTest {
             .andExpect(status().isFound())
             .andExpect(header().string("Location", target));
 
-        mockMvc.perform(get("/api/urls/" + code + "/stats"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.shortCode").value(code))
-            .andExpect(jsonPath("$.originalUrl").value(target))
-            .andExpect(jsonPath("$.clickCount").value(0));
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+            mockMvc.perform(get("/api/urls/" + code + "/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shortCode").value(code))
+                .andExpect(jsonPath("$.originalUrl").value(target))
+                .andExpect(jsonPath("$.clickCount").value(1)));
     }
 }

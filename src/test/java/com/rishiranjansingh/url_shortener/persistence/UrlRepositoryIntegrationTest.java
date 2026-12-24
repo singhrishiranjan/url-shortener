@@ -10,7 +10,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
@@ -56,5 +62,35 @@ public class UrlRepositoryIntegrationTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> repository.saveAndFlush(
             new UrlMapping("dup1234", "https://b.example", clock.instant(), null)))
             .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void incrementClickCountAddsOnePerCallAndReportsRowsChanged() {
+        seed("abc1234", "https://example.com", null);
+
+        assertThat(repository.incrementClickCount("abc1234")).isEqualTo(1);
+        assertThat(repository.incrementClickCount("abc1234")).isEqualTo(1);
+        assertThat(repository.incrementClickCount("zzzzzzz")).isZero();
+
+        assertThat(repository.findByShortCode("abc1234").orElseThrow().getClickCount()).isEqualTo(2);
+    }
+
+    @Test
+    void concurrentIncrementsNeverLoseUpdates() throws Exception {
+        seed("abc1234", "https://example.com", null);
+        ExecutorService pool = Executors.newFixedThreadPool(8);
+        try {
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (int i = 0; i < 200; i++) {
+                futures.add(pool.submit(() -> repository.incrementClickCount("abc1234")));
+            }
+            for (Future<Integer> future : futures) {
+                assertThat(future.get(30, TimeUnit.SECONDS)).isEqualTo(1);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(repository.findByShortCode("abc1234").orElseThrow().getClickCount()).isEqualTo(200);
     }
 }
