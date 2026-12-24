@@ -24,6 +24,30 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  app:
+    build: .
+    image: url-shortener:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/url-shortener
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_DATA_REDIS_HOST: redis
+      APP_BASE_URL: http://localhost:8080
+      APP_CACHE_ENABLED: ${APP_CACHE_ENABLED:-true}
+      APP_RATELIMIT_ENABLED: ${APP_RATELIMIT_ENABLED:-true}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 40s
 
 volumes:
     pgdata:
