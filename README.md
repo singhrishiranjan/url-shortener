@@ -165,6 +165,39 @@ Everything has a development default and can be overridden with environment vari
   and stats flows; 404/410; validation and error format; cache population and TTL; Redis unavailable; rate
   limiting per client and bucket; 100 concurrent creations with unique codes; 50 parallel clicks counted exactly.
 
+## Benchmark
+
+**Question:** how does the Redis cache-aside layer affect redirect latency and capacity?
+
+**Setup:**
+**Setup:** Intel(R) Core(TM) i5-14450HX, 10 CPU cores / 16 threads, 24 GB physical RAM, Ubuntu 26.04.1 LTS on WSL2; app, PostgreSQL 16 and Redis 7 in Docker Compose on one
+machine; 100,000 links; 2,000 sampled codes with skewed traffic (the hottest link receives about 8% of requests);
+k6 constant arrival rate, 30 s warm-up + 60 s measurement, rate limiting off, redirects not followed, Redis
+flushed before each run; 3 runs per data point in alternating cache order (off, on, on, off, off, on), median
+reported. Reproduce with `benchmark/run.sh`.
+
+| Target req/s | Cache | p50 | p95 (min-max) | p99 | Failed |
+|---|---|---|---|---|---|
+| 3000 | off | 0.41 ms | 0.55 ms (0.52-0.56) | 0.83 ms | 0% |
+| 3000 | on  | 0.42 ms | 0.58 ms (0.57-0.58) | 1.00 ms | 0% |
+| 5000 | off | 0.49 ms | 0.68 ms (0.67-0.69) | 1.78 ms | 0% |
+| 5000 | on  | 0.49 ms | 0.70 ms (0.68-0.72) | 1.79 ms | 0% |
+
+**Findings**
+- Redirects sustained 5,000 req/s (and 6,000 req/s in an earlier single run) with p95 under 0.8 ms and no
+  errors, in both modes.
+- The cache did not improve latency here: median latency was equal, and p95 was consistently about 20 µs (3-4%)
+  higher with the cache. The cache itself worked (about 99% hit ratio). With PostgreSQL on the same machine and
+  the whole dataset in memory, an indexed lookup costs about as much as a Redis round trip. The cache should
+  pay off when the database is remote, loaded, or larger than memory.
+- Click counting is the capacity limit: asynchronous writes saturate at about 3,000 clicks/s. Above that,
+  clicks are dropped and counted instead of slowing redirects. In every run, recorded + dropped clicks equalled
+  the number of requests exactly.
+
+**Caveats:** single machine shared with the load generator; no network latency to the database; small effect
+sizes (about 20 µs) from 3 runs per point. **Next step:** batch click counters in Redis and flush them to
+PostgreSQL periodically.
+
 ## Project structure
 
 ```
