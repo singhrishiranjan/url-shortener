@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Benchmark ###
+benchmark/results/
+benchmark/codes.txt
