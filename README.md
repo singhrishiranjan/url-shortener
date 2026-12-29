@@ -1,4 +1,6 @@
-# URL Shortener & Click Analytics API
+# URL Shortener & Click Analytics API 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Swagger_UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://url-shortener-tf4v.onrender.com/swagger-ui/index.html)
+
 
 A URL shortener REST API built with **Java 21, Spring Boot, PostgreSQL and Redis**. It generates random
 7-character Base62 codes, redirects through a **Redis cache-aside layer**, protects itself with **per-IP rate
