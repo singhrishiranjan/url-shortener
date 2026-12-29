@@ -1,4 +1,6 @@
 # URL Shortener & Click Analytics API 
+[![CI](https://github.com/singhrishiranjan/url-shortener/actions/workflows/main.yml/badge.svg)](https://github.com/singhrishiranjan/url-shortener/actions/workflows/main.yml)
+
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Swagger_UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://url-shortener-tf4v.onrender.com/swagger-ui/index.html)
 
 
