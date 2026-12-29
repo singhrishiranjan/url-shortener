@@ -92,6 +92,18 @@ docker compose up -d postgres redis   # only the infrastructure
 ```
 A JaCoCo coverage report is written to `target/site/jacoco/index.html`.
 
+## Deployment
+
+The application is deployed using the following services:
+
+| Component | Platform | Purpose |
+|---|---|---|
+| Backend API | [Render](https://render.com/) | Hosts the Spring Boot application |
+| PostgreSQL | [Neon](https://neon.tech/) | Managed PostgreSQL database |
+| Redis | [Upstash](https://upstash.com/) | Managed Redis instance for caching and rate limiting |
+
+Database credentials and service connection details are managed through environment variables and are not hardcoded in the application.
+
 ## API
 
 | Method | Path | Success | Errors |
